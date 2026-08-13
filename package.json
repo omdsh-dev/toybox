@@ -1,0 +1,33 @@
+{
+  "name": "dsh-toybox",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@10.12.3",
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "DSH 插件玩具箱 —— 构建链：TypeScript 源码（plugins/<id>/src/*.mts）→ 单文件 MCP 服务器产物（.dsh-plugin/server/*.mjs）",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omdsh-dev/toybox.git"
+  },
+  "homepage": "https://github.com/omdsh-dev/toybox#readme",
+  "bugs": {
+    "url": "https://github.com/omdsh-dev/toybox/issues"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:one": "node scripts/build.mjs",
+    "typecheck": "node scripts/build.mjs --check",
+    "verify": "node scripts/verify.mjs",
+    "release:prepare": "node scripts/publish.mjs",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.10"
+  }
+}

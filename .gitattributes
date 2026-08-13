@@ -1,0 +1,36 @@
+# Normalize line endings — no CRLF churn across Windows/macOS/Linux.
+* text=auto eol=lf
+
+# Source and docs
+*.mts text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.mcp.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+
+# Lockfile
+pnpm-lock.yaml text eol=lf
+
+# Binaries / generated
+*.png binary
+*.jpg binary
+*.zip binary
+
+# ── GitHub language statistics (linguist) ────────────────────────────────
+# Toybox is a TypeScript project; the shipped artifacts are build products
+# and must not skew the language bar.
+# TS sources (explicit, in case linguist misses .mts)
+*.mts linguist-language=TypeScript
+# tsc build products
+plugins/*/.dsh-plugin/server/*.mjs linguist-generated=true
+# copied self-contained prepare (zod inlined)
+plugins/*/.dsh-plugin/prepare.js linguist-generated=true
+# repo-local tooling, not project language
+scripts/*.mjs linguist-detectable=false
+# prepare outputs
+plugins/*/.dsh-plugin/dsh-plugin-assets/** linguist-generated=true
