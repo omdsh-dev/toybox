@@ -220,6 +220,9 @@ async function verifyReleaseClaims() {
     if (manifest.repository?.url !== 'git+https://github.com/omdsh-dev/toybox.git') {
       fail(`${name}: repository metadata must point to omdsh-dev/toybox`)
     }
+    if (!manifest.keywords?.includes('dsh-plugin')) {
+      fail(`${name}: package discovery keyword dsh-plugin is missing`)
+    }
     await verifyPackageManifest(directory, name)
     await verifyPreparedArtifacts(name)
 

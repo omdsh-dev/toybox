@@ -13,6 +13,9 @@
     "url": "https://github.com/omdsh-dev/toybox/issues"
   },
   "description": "toybox 插件：中国传统色 MCP（60 色库：搜索/今日色/色板，带典故）",
+  "keywords": [
+    "dsh-plugin"
+  ],
   "scripts": {
     "prepare": "node prepare.js"
   },

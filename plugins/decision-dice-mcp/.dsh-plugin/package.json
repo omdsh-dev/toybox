@@ -13,6 +13,9 @@
     "url": "https://github.com/omdsh-dev/toybox/issues"
   },
   "description": "toybox 插件：决策骰子 MCP（抛硬币/掷骰/命运抉择，选择困难的天意裁决）",
+  "keywords": [
+    "dsh-plugin"
+  ],
   "scripts": {
     "prepare": "node prepare.js"
   },

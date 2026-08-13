@@ -13,6 +13,9 @@
     "url": "https://github.com/omdsh-dev/toybox/issues"
   },
   "description": "toybox 插件：代码星探——函数选秀 S/A/B/C 评级，找出最该重写的 Top 1，附带证据的评委点评",
+  "keywords": [
+    "dsh-plugin"
+  ],
   "scripts": {
     "prepare": "node prepare.js"
   },

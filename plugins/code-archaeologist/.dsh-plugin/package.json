@@ -13,6 +13,9 @@
     "url": "https://github.com/omdsh-dev/toybox/issues"
   },
   "description": "toybox 插件：以考古学家的方式解剖遗留代码，产出地层判定、文物登记与保护性迁移建议",
+  "keywords": [
+    "dsh-plugin"
+  ],
   "scripts": {
     "prepare": "node prepare.js"
   },

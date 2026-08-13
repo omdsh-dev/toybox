@@ -13,6 +13,9 @@
     "url": "https://github.com/omdsh-dev/toybox/issues"
   },
   "description": "toybox 插件：取名大师 MCP（古风/赛博/极简/程序员梗四种风格起名，同 seed 稳定）",
+  "keywords": [
+    "dsh-plugin"
+  ],
   "scripts": {
     "prepare": "node prepare.js"
   },

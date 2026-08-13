@@ -9,6 +9,9 @@
     "node": ">=22"
   },
   "description": "DSH 插件玩具箱 —— 构建链：TypeScript 源码（plugins/<id>/src/*.mts）→ 单文件 MCP 服务器产物（.dsh-plugin/server/*.mjs）",
+  "keywords": [
+    "dsh-plugin"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/omdsh-dev/toybox.git"
