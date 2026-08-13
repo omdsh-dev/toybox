@@ -1,0 +1,22 @@
+{
+  "name": "time-capsule-mcp",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omdsh-dev/toybox.git",
+    "directory": "plugins/time-capsule-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/omdsh-dev/toybox/issues"
+  },
+  "description": "toybox 插件：时间胶囊 MCP（封存想法，N 天后开启，写给未来的自己）",
+  "scripts": {
+    "prepare": "node prepare.js"
+  },
+  "dsh": {
+    "mcpServers": ".mcp.json"
+  }
+}

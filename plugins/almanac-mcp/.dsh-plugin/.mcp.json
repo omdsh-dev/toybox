@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "almanac": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["server/almanac.mjs"]
+    }
+  }
+}

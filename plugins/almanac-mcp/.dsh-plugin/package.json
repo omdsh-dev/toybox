@@ -1,0 +1,22 @@
+{
+  "name": "almanac-mcp",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omdsh-dev/toybox.git",
+    "directory": "plugins/almanac-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/omdsh-dev/toybox/issues"
+  },
+  "description": "toybox 插件：老黄历·今日宜忌 MCP 服务器（宜忌/抽签/每日一诗，零依赖）",
+  "scripts": {
+    "prepare": "node prepare.js"
+  },
+  "dsh": {
+    "mcpServers": ".mcp.json"
+  }
+}

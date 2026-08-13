@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "naming-master": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["server/naming-master.mjs"]
+    }
+  }
+}

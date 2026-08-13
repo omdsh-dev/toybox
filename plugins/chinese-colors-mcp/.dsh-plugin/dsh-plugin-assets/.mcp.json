@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "chinese-colors": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["server/chinese-colors.mjs"]
+    }
+  }
+}

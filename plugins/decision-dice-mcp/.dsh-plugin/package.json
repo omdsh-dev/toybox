@@ -1,0 +1,22 @@
+{
+  "name": "decision-dice-mcp",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omdsh-dev/toybox.git",
+    "directory": "plugins/decision-dice-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/omdsh-dev/toybox/issues"
+  },
+  "description": "toybox 插件：决策骰子 MCP（抛硬币/掷骰/命运抉择，选择困难的天意裁决）",
+  "scripts": {
+    "prepare": "node prepare.js"
+  },
+  "dsh": {
+    "mcpServers": ".mcp.json"
+  }
+}
