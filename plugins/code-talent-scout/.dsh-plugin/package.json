@@ -1,0 +1,24 @@
+{
+  "name": "code-talent-scout",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omdsh-dev/toybox.git",
+    "directory": "plugins/code-talent-scout"
+  },
+  "bugs": {
+    "url": "https://github.com/omdsh-dev/toybox/issues"
+  },
+  "description": "toybox 插件：代码星探——函数选秀 S/A/B/C 评级，找出最该重写的 Top 1，附带证据的评委点评",
+  "scripts": {
+    "prepare": "node prepare.js"
+  },
+  "dsh": {
+    "skills": [
+      "skills"
+    ]
+  }
+}

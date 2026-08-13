@@ -1,0 +1,24 @@
+{
+  "name": "bug-tamer",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omdsh-dev/toybox.git",
+    "directory": "plugins/bug-tamer"
+  },
+  "bugs": {
+    "url": "https://github.com/omdsh-dev/toybox/issues"
+  },
+  "description": "toybox 插件：Bug 驯兽师——诱捕（最小复现）→ 驯化（根因）→ 放归（回归测试）→ 饲养手册（防复发）",
+  "scripts": {
+    "prepare": "node prepare.js"
+  },
+  "dsh": {
+    "skills": [
+      "skills"
+    ]
+  }
+}

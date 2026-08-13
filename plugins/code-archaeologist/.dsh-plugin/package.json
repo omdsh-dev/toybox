@@ -1,0 +1,24 @@
+{
+  "name": "code-archaeologist",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omdsh-dev/toybox.git",
+    "directory": "plugins/code-archaeologist"
+  },
+  "bugs": {
+    "url": "https://github.com/omdsh-dev/toybox/issues"
+  },
+  "description": "toybox 插件：以考古学家的方式解剖遗留代码，产出地层判定、文物登记与保护性迁移建议",
+  "scripts": {
+    "prepare": "node prepare.js"
+  },
+  "dsh": {
+    "skills": [
+      "skills"
+    ]
+  }
+}
