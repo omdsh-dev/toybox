@@ -37,4 +37,4 @@ pnpm build:one time-capsule-mcp && pnpm test -- plugins/time-capsule-mcp
 
 ## 条件式接入
 
-官方 Repository Plugin 依赖可用后，按 [docs/INSTALL.md](../../docs/INSTALL.md) 接入；source 指向 `plugins/time-capsule-mcp/.dsh-plugin`。
+按 [固定源码与 Workshop 准入流程](../../docs/INSTALL.md) 提交；本叶子使用官方 MCP 2.0 协议。

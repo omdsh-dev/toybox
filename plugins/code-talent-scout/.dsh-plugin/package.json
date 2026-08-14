@@ -1,27 +1,14 @@
 {
-  "name": "code-talent-scout",
-  "version": "0.1.0-rc.1",
-  "private": true,
-  "type": "module",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/omdsh-dev/toybox.git",
-    "directory": "plugins/code-talent-scout"
-  },
-  "bugs": {
-    "url": "https://github.com/omdsh-dev/toybox/issues"
-  },
-  "description": "toybox 插件：代码星探——函数选秀 S/A/B/C 评级，找出最该重写的 Top 1，附带证据的评委点评",
-  "keywords": [
-    "dsh-plugin"
-  ],
-  "scripts": {
-    "prepare": "node prepare.js"
-  },
-  "dsh": {
-    "skills": [
-      "skills"
-    ]
+  "name": "code-talent-scout", "version": "0.1.0-rc.2", "private": true, "type": "module", "license": "MIT",
+  "description": "代码星探静态工作流 Skill", "keywords": ["dsh-plugin", "skill"],
+  "files": ["package.json", "skills/code-talent-scout/SKILL.md"],
+  "repository": { "type": "git", "url": "git+https://github.com/omdsh-dev/toybox.git", "directory": "plugins/code-talent-scout/.dsh-plugin" },
+  "dshWorkshop": {
+    "schema": "omdsh-workshop-package/v1", "type": "plugin",
+    "integration": { "protocol": "skill", "artifact": "skills/code-talent-scout/SKILL.md" },
+    "install": { "mode": "guided", "adapter": "skill", "failurePolicy": "manual", "touchesCurrentBeforeActivation": false },
+    "lifecycle": { "activation": "immediate", "dispose": "unsupported" },
+    "permissions": ["filesystem:read"],
+    "evidence": { "install": null, "failureIsolation": null, "hotReload": null, "remove": null }
   }
 }

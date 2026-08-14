@@ -1,25 +1,27 @@
 {
   "name": "chinese-colors-mcp",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/omdsh-dev/toybox.git",
-    "directory": "plugins/chinese-colors-mcp"
-  },
-  "bugs": {
-    "url": "https://github.com/omdsh-dev/toybox/issues"
-  },
-  "description": "toybox 插件：中国传统色 MCP（60 色库：搜索/今日色/色板，带典故）",
-  "keywords": [
-    "dsh-plugin"
-  ],
-  "scripts": {
-    "prepare": "node prepare.js"
-  },
-  "dsh": {
-    "mcpServers": ".mcp.json"
+  "description": "中国传统色 MCP 服务器",
+  "keywords": ["dsh-plugin", "mcp"],
+  "files": ["package.json", "server.json", "server/chinese-colors.mjs"],
+  "repository": { "type": "git", "url": "git+https://github.com/omdsh-dev/toybox.git", "directory": "plugins/chinese-colors-mcp/.dsh-plugin" },
+  "mcpName": "io.github.omdsh-dev/chinese-colors-mcp",
+  "dshWorkshop": {
+    "schema": "omdsh-workshop-package/v1",
+    "type": "plugin",
+    "integration": { "protocol": "mcp", "artifact": "server.json", "mcp": { "protocolVersions": ["2026-07-28"], "serverManifest": "server.json", "registrySchema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json" } },
+    "install": { "mode": "isolated-trial", "adapter": "mcp-server", "failurePolicy": "discard-process", "touchesCurrentBeforeActivation": false },
+    "lifecycle": { "activation": "restart-plugin", "dispose": "supported" },
+    "permissions": [],
+    "capability": {
+      "id": "color_search",
+      "kind": "tool",
+      "invocation": "color_search({keyword: '黛'})",
+      "expected": "🔍 找到 3 个与 \"黛\" 相关的传统色：\n\n**黛紫** #574266 · RGB(87,66,102) · 紫系\n  📜 青黛染紫，温润含蓄\n**黛蓝** #425066 · RGB(66,80,102) · 青系\n  📜 青黛沉蓝，远山含黛\n**秋香** #D9B611 · RGB(217,182,17) · 黄系\n  📜 秋天的稻香之色，黛玉穿的\"秋香色\""
+    },
+    "evidence": { "install": null, "failureIsolation": null, "hotReload": null, "remove": null }
   }
 }

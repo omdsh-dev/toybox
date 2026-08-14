@@ -4,7 +4,7 @@
  * the machine-readable catalog plus the README install/ref blocks.
  *
  *   - refs  = current HEAD (immutable identity; no implicit moving ref)
- *   - catalog.json = schema `toybox-index/v0.1` (id/type/ref/path/description)
+ *   - catalog.json = source identity index (id/type/ref/path/description)
  *   - README blocks `<!-- INSTALL -->` and `<!-- REFS -->` are regenerated
  *
  * Run after `pnpm verify`, then commit the result and re-run publish on any
@@ -41,11 +41,9 @@ async function enumeratePlugins() {
     const pkgPath = join(ROOT, 'plugins', id, '.dsh-plugin', 'package.json')
     if (!(await stat(pkgPath).then(() => true).catch(() => false))) continue
     const pkg = JSON.parse(await readFile(pkgPath, 'utf8'))
-    const dsh = pkg.dsh ?? {}
-    const hasSkills = Array.isArray(dsh.skills) && dsh.skills.length > 0
-    const hasMcp = typeof dsh.mcpServers === 'string' && dsh.mcpServers.length > 0
-    const type = hasSkills && hasMcp ? 'bundle' : hasMcp ? 'mcp' : 'skill'
-    list.push({ id, type, description: pkg.description ?? '' })
+    const protocol = pkg.dshWorkshop?.integration?.protocol
+    if (!['mcp', 'skill'].includes(protocol)) throw new Error(`${id}: unsupported or missing dshWorkshop integration protocol`)
+    list.push({ id, type: protocol, path: `plugins/${id}/.dsh-plugin`, description: pkg.description ?? '' })
   }
   return list.sort((a, b) => a.id.localeCompare(b.id))
 }
@@ -59,11 +57,12 @@ if (plugins.length === 0) {
 // ── README blocks ───────────────────────────────────────────────────────
 const installLines = [
   '```yaml',
-  '- id: repository-plugins',
-  "  name: '@deepseek-ai/dsh-repository-plugin'",
-  '  config:',
-  '    repositories:',
-  ...plugins.map(p => `      - 'github:${repository}#${commit}&path:/plugins/${p.id}/.dsh-plugin'`),
+  ...plugins.flatMap(p => [
+    `- id: ${p.id}`,
+    `  repository: https://github.com/${repository}`,
+    `  commit: ${commit}`,
+    `  path: ${p.path}`,
+  ]),
   '```',
 ]
 const refsLines = [
@@ -101,14 +100,14 @@ if (await stat(installDoc).then(() => true).catch(() => false)) {
 
 // ── catalog.json ────────────────────────────────────────────────────────
 const catalog = {
-  schema: 'toybox-index/v0.1',
-  hub: `github:${repository}`,
+  schema: 'toybox-source-index/v0.2',
+  repository: `https://github.com/${repository}`,
   updated: new Date().toISOString(),
   plugins: plugins.map(p => ({
     id: p.id,
     type: p.type,
     ref: commit,
-    source: `github:${repository}#${commit}&path:/plugins/${p.id}/.dsh-plugin`,
+    path: p.path,
     description: p.description,
   })),
 }

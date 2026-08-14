@@ -1,27 +1,14 @@
 {
-  "name": "bug-tamer",
-  "version": "0.1.0-rc.1",
-  "private": true,
-  "type": "module",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/omdsh-dev/toybox.git",
-    "directory": "plugins/bug-tamer"
-  },
-  "bugs": {
-    "url": "https://github.com/omdsh-dev/toybox/issues"
-  },
-  "description": "toybox 插件：Bug 驯兽师——诱捕（最小复现）→ 驯化（根因）→ 放归（回归测试）→ 饲养手册（防复发）",
-  "keywords": [
-    "dsh-plugin"
-  ],
-  "scripts": {
-    "prepare": "node prepare.js"
-  },
-  "dsh": {
-    "skills": [
-      "skills"
-    ]
+  "name": "bug-tamer", "version": "0.1.0-rc.2", "private": true, "type": "module", "license": "MIT",
+  "description": "Bug 驯兽师静态工作流 Skill", "keywords": ["dsh-plugin", "skill"],
+  "files": ["package.json", "skills/bug-tamer/SKILL.md"],
+  "repository": { "type": "git", "url": "git+https://github.com/omdsh-dev/toybox.git", "directory": "plugins/bug-tamer/.dsh-plugin" },
+  "dshWorkshop": {
+    "schema": "omdsh-workshop-package/v1", "type": "plugin",
+    "integration": { "protocol": "skill", "artifact": "skills/bug-tamer/SKILL.md" },
+    "install": { "mode": "guided", "adapter": "skill", "failurePolicy": "manual", "touchesCurrentBeforeActivation": false },
+    "lifecycle": { "activation": "immediate", "dispose": "unsupported" },
+    "permissions": ["filesystem:read", "filesystem:write"],
+    "evidence": { "install": null, "failureIsolation": null, "hotReload": null, "remove": null }
   }
 }

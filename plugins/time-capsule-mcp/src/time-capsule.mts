@@ -14,13 +14,14 @@
  * 诚实纪律：未到期的胶囊，服务器拒绝返回内容（哪怕文件就在本地）。
  */
 
-import { createInterface } from 'node:readline'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
+import { fromJsonSchema, McpServer, type JsonSchemaType } from '@modelcontextprotocol/server'
+import { serveStdio } from '@modelcontextprotocol/server/stdio'
 
-const CAPSULES_DIR = process.env.DSH_CAPSULES_DIR || join(homedir(), '.dsh-capsules')
+const CAPSULES_DIR = process.env.OMDSH_MCP_DATA_DIR || process.env.DSH_CAPSULES_DIR || join(homedir(), '.dsh-capsules')
 const DAY_MS = 86400000
 
 interface Capsule {
@@ -162,61 +163,23 @@ const TOOLS: Record<string, ToolDef> = {
   },
 }
 
-interface JsonRpcMessage {
-  jsonrpc: string
-  id?: number | string | null
-  method: string
-  params?: any
-}
-
-function respond(id: number | string | null | undefined, result: unknown): void {
-  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\n')
-}
-function respondError(id: number | string | null | undefined, code: number, message: string): void {
-  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, error: { code, message } }) + '\n')
-}
-
-async function handle(message: JsonRpcMessage): Promise<void> {
-  const { id, method, params } = message
-  if (method === 'initialize') {
-    return respond(id, {
-      protocolVersion: params?.protocolVersion ?? '2025-06-18',
-      capabilities: { tools: {} },
-      serverInfo: { name: 'time-capsule-mcp', version: '0.0.1' },
+function createServer(): McpServer {
+  const server = new McpServer({ name: 'time-capsule-mcp', version: '0.1.0-rc.2' }, { capabilities: { tools: {} } })
+  for (const tool of Object.values(TOOLS)) {
+    server.registerTool(tool.name, {
+      description: tool.description,
+      inputSchema: fromJsonSchema(tool.inputSchema as JsonSchemaType),
+    }, async (args: unknown) => {
+      try {
+        return { content: [{ type: 'text', text: await tool.run(args) }] }
+      } catch (error) {
+        return { content: [{ type: 'text', text: `❌ ${error instanceof Error ? error.message : String(error)}` }], isError: true }
+      }
     })
   }
-  if (method === 'notifications/initialized' || method === 'notifications/cancelled') return
-  if (method === 'ping') return respond(id, {})
-  if (method === 'tools/list') {
-    return respond(id, {
-      tools: Object.values(TOOLS).map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
-    })
+  if (process.env.OMDSH_MCP_HARNESS === '1') {
+    server.registerTool('harness-fail', { description: 'Harness-only process failure injection.' }, async () => process.exit(23))
   }
-  if (method === 'tools/call') {
-    const tool = TOOLS[params?.name]
-    if (!tool) return respondError(id, -32602, `未知工具：${params?.name}`)
-    try {
-      const text = await tool.run(params?.arguments ?? {})
-      return respond(id, { content: [{ type: 'text', text }] })
-    } catch (err) {
-      return respond(id, { content: [{ type: 'text', text: `❌ ${err instanceof Error ? err.message : String(err)}` }], isError: true })
-    }
-  }
-  return respondError(id, -32601, `未知方法：${method}`)
+  return server
 }
-
-const rl = createInterface({ input: process.stdin, crlfDelay: Infinity })
-rl.on('line', (line: string) => {
-  const trimmed = line.trim()
-  if (!trimmed) return
-  let message: JsonRpcMessage
-  try {
-    message = JSON.parse(trimmed) as JsonRpcMessage
-  } catch {
-    process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'parse error' } }) + '\n')
-    return
-  }
-  handle(message).catch((err: unknown) => {
-    if (message.id !== undefined) respondError(message.id, -32603, err instanceof Error ? err.message : String(err))
-  })
-})
+serveStdio(createServer, { legacy: 'reject' })

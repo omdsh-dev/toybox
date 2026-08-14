@@ -1,25 +1,21 @@
 {
   "name": "naming-master-mcp",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/omdsh-dev/toybox.git",
-    "directory": "plugins/naming-master-mcp"
-  },
-  "bugs": {
-    "url": "https://github.com/omdsh-dev/toybox/issues"
-  },
-  "description": "toybox 插件：取名大师 MCP（古风/赛博/极简/程序员梗四种风格起名，同 seed 稳定）",
-  "keywords": [
-    "dsh-plugin"
-  ],
-  "scripts": {
-    "prepare": "node prepare.js"
-  },
-  "dsh": {
-    "mcpServers": ".mcp.json"
+  "description": "取名大师 MCP 服务器",
+  "keywords": ["dsh-plugin", "mcp"],
+  "files": ["package.json", "server.json", "server/naming-master.mjs"],
+  "repository": { "type": "git", "url": "git+https://github.com/omdsh-dev/toybox.git", "directory": "plugins/naming-master-mcp/.dsh-plugin" },
+  "mcpName": "io.github.omdsh-dev/naming-master-mcp",
+  "dshWorkshop": {
+    "schema": "omdsh-workshop-package/v1", "type": "plugin",
+    "integration": { "protocol": "mcp", "artifact": "server.json", "mcp": { "protocolVersions": ["2026-07-28"], "serverManifest": "server.json", "registrySchema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json" } },
+    "install": { "mode": "isolated-trial", "adapter": "mcp-server", "failurePolicy": "discard-process", "touchesCurrentBeforeActivation": false },
+    "lifecycle": { "activation": "restart-plugin", "dispose": "supported" },
+    "permissions": [],
+    "capability": { "id": "name_styles", "kind": "tool", "invocation": "name_styles({})", "expected": "🎨 取名大师支持以下风格：\n\n- `gu_feng` 古风：云鹤青墨，适合追求气质的项目/模块/宠物\n- `cyber` 赛博：neo/quantum 前缀，适合新潮工具、AI 项目、命令行\n- `minimal` 极简：短小精悍，适合工具函数、hook、单测变量\n- `geek` 程序员梗：懂的都懂，适合彩蛋、demo、内部工具" },
+    "evidence": { "install": null, "failureIsolation": null, "hotReload": null, "remove": null }
   }
 }

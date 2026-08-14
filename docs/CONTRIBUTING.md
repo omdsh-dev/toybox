@@ -6,7 +6,7 @@
 
 ```sh
 git clone https://github.com/omdsh-dev/toybox.git && cd toybox
-pnpm install        # typescript + @types/node + vitest
+pnpm install        # TypeScript + 官方 MCP 2.0 SDK/client + esbuild + vitest
 ```
 
 前置：Node ≥ 22（MCP 服务器目标运行时）、pnpm。
@@ -15,18 +15,17 @@ pnpm install        # typescript + @types/node + vitest
 
 ```
 plugins/<id>/
-├── src/<id>.mts              # TypeScript 源码（零依赖，只 import node:）
+├── src/<id>.mts              # TypeScript 源码（使用固定版本的官方 MCP Server SDK）
 ├── tsconfig.json             # { "extends": "../../tsconfig.base.json", "compilerOptions": { "outDir": ".dsh-plugin/server" }, "include": ["src/**/*.mts"] }
 ├── README.md                 # 简介/工具表/示例/诚实边界
-├── tests/<id>.spec.ts        # vitest 协议测试（spawn server + JSON-RPC）
+├── tests/<id>.spec.ts        # vitest + 官方 MCP 2.0 Client
 └── .dsh-plugin/
-    ├── package.json          # name/version/private/type/license/scripts.prepare/dsh.mcpServers
-    ├── prepare.js            # 复制任意现有插件（仓库维护的自包含静态插件 prepare）
-    ├── .mcp.json             # { "mcpServers": { "<server>": { "type": "stdio", "command": "node", "args": ["server/<id>.mjs"] } } }
+    ├── package.json          # dshWorkshop + mcpName；不允许 lifecycle script
+    ├── server.json           # MCP Registry 2025-12-11 schema
     └── server/<id>.mjs       # ← 构建产物，pnpm build 生成，勿手改
 ```
 
-MCP 协议：stdio + **换行分隔 JSON**（参考 `tests/lib/mcp-client.ts` 的客户端，服务器端在任一现有插件里抄协议骨架）。
+MCP 协议固定为 `2026-07-28`。使用官方 SDK 注册工具，构建链会把 SDK 打入单文件；不要手写 JSON-RPC 协议。
 
 ## 新增一个 skill 插件
 
@@ -34,8 +33,7 @@ MCP 协议：stdio + **换行分隔 JSON**（参考 `tests/lib/mcp-client.ts` �
 plugins/<id>/
 ├── README.md
 └── .dsh-plugin/
-    ├── package.json          # dsh.skills: ["skills"]
-    ├── prepare.js
+    ├── package.json          # dshWorkshop direct Skill；不允许 lifecycle script
     └── skills/<id>/SKILL.md  # frontmatter 必须有 name(小写连字符) + description
 ```
 
@@ -46,15 +44,11 @@ SKILL.md frontmatter 必须包含小写连字符形式的 `name` 和清晰的 `d
 ```sh
 pnpm build:one <id>   # 编译 TS
 pnpm test -- plugins/<id>   # 协议测试
-pnpm verify           # 全量：build + prepare 冒烟 + MCP 冒烟 + skill frontmatter
+pnpm verify           # 全量：精确包面 + MCP 2.0 隔离/失败/重启 + Skill 静态检查
 ```
 
-这里的 `prepare` 是 toybox 仓库自有、无外部依赖的静态 packager；它验证候选
-schema 和产物可复现性，不声称与任何未发布的 Repository Plugin 契约兼容。
-
-使用获授权的 registry 只读访问时，npm 当前没有提供 `@deepseek-ai/dsh-repository-plugin`。真实运行
-时挂载必须等官方依赖通过权威来源可用后再做，并在 PR 描述里记录使用的正式
-版本和验收结果。
+所有叶子都必须声明 `package.json#dshWorkshop`。MCP 还必须提供当前官方
+`server.json`，Skill 只做非执行式静态检查。源仓通过不等于 Workshop 准入。
 
 ## 提交与发布
 
@@ -62,14 +56,14 @@ schema 和产物可复现性，不声称与任何未发布的 Repository Plugin 
 2. commit（插件代码与构建产物**一起提交**，`.dsh-plugin/` 是交付物）
 3. `TOYBOX_GITHUB_REPOSITORY=omdsh-dev/toybox pnpm release:prepare`：把全部插件 pin 到新 HEAD，生成安装配置、ref 表和 catalog.json
 4. 提交 publish 产物（README.md + catalog.json）
-5. 准备 Git release commit；只有官方运行依赖可用并通过验收后，才把它作为可安装发布说明（见 INSTALL.md）
+5. 用公开固定 commit 向 Workshop 提交；隔离重跑与人工审核通过后才可单独 admission
 
 本仓库和所有插件包都保持 `private: true`。发布流程只生成 Git source 配置，不执行或承诺公共 npm 发布。
 
 ## 玩具箱纪律
 
 - **好玩是第一生产力**，但验收标准不能少：每个插件必须能过仓库自有 packager，README 写清“什么时候用”
-- **不重复造轮子**：正经通用插件（git 提交信息、代码规范……）去 dsh-hub，toybox 只收有梗的
+- **不重复造轮子**：toybox 只收有趣且边界清楚的插件，统一经 Workshop 收录
 - **诚实标注**：判断类技能要带证据；数据来源、算法简化、娱乐性质如实声明
-- **格式边界**：当前候选包只声明 skills 与 MCP；在正式依赖发布前，不把本仓库 schema 描述成官方最新契约
-- **零依赖**：MCP 服务器只允许 `node:` 内置模块（最终用户机器上没有 node_modules）
+- **格式边界**：MCP 只使用官方 SDK/Registry 契约；Skill 不伪装成可执行插件
+- **自包含**：MCP 产物必须固定打包依赖，运行时不读取仓库 `node_modules`

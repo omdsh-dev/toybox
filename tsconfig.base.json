@@ -1,10 +1,8 @@
 {
   // Shared compiler options for toybox plugin sources. Each plugin has its own
   // tsconfig.json extending
-  // this one and compiling src/*.mts → .dsh-plugin/server/*.mjs.
-  // .mts input guarantees a .mjs ESM emit, so the repository-owned candidate
-  // package keeps receiving a single import-free file. Runtime acceptance is
-  // deferred until the official Repository Plugin dependency is published.
+  // this one. TypeScript performs strict no-emit checks; scripts/build.mjs then
+  // bundles the pinned official MCP Server SDK into .dsh-plugin/server/*.mjs.
   "compilerOptions": {
     "target": "es2024",
     "module": "esnext",

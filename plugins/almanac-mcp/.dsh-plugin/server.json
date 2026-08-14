@@ -1,0 +1,8 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.omdsh-dev/almanac-mcp",
+  "title": "老黄历·今日宜忌",
+  "description": "宜忌、抽签与每日一诗 MCP 服务器",
+  "version": "0.1.0-rc.2",
+  "packages": [{ "registryType": "npm", "identifier": "almanac-mcp", "version": "0.1.0-rc.2", "transport": { "type": "stdio" } }]
+}

@@ -1,9 +1,6 @@
-/**
- * Shared MCP stdio test client (newline-delimited JSON, MCP protocol).
- * Spawns a plugin server and exposes initialize / tools/list / tools/call.
- */
-import { spawn, type ChildProcess } from 'node:child_process'
-import { createInterface } from 'node:readline'
+/** Official MCP 2.0 stdio client pinned to the 2026-07-28 protocol. */
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { resolve } from 'node:path'
 
 export interface McpResponse {
@@ -12,69 +9,56 @@ export interface McpResponse {
 }
 
 export class McpClient {
-  private child: ChildProcess
-  private rl: ReturnType<typeof createInterface>
-  private pending = new Map<number, (m: McpResponse) => void>()
-  private seq = 0
+  private server: string
+  private env: NodeJS.ProcessEnv
+  private client?: Client
+  private transport?: StdioClientTransport
 
   constructor(serverRelativePath: string, env: NodeJS.ProcessEnv = {}) {
-    const server = resolve(serverRelativePath)
-    this.child = spawn(process.execPath, [server], {
-      stdio: ['pipe', 'pipe', 'inherit'],
-      env: { ...process.env, ...env },
-    })
-    this.rl = createInterface({ input: this.child.stdout })
-    this.rl.on('line', (line) => {
-      const msg = JSON.parse(line) as McpResponse & { id?: number }
-      if (msg.id !== undefined && this.pending.has(msg.id)) {
-        this.pending.get(msg.id)!(msg)
-        this.pending.delete(msg.id)
-      }
-    })
-  }
-
-  send(method: string, params: Record<string, unknown> = {}): Promise<McpResponse> {
-    const id = ++this.seq
-    return new Promise((res, rej) => {
-      this.pending.set(id, res)
-      this.child.stdin!.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n')
-      setTimeout(() => {
-        if (this.pending.has(id)) {
-          this.pending.delete(id)
-          rej(new Error(`timeout: ${method}`))
-        }
-      }, 8000)
-    })
+    this.server = resolve(serverRelativePath)
+    this.env = env
   }
 
   async initialize(): Promise<void> {
-    const r = await this.send('initialize', {
-      protocolVersion: '2025-06-18',
-      capabilities: {},
-      clientInfo: { name: 'toybox-test', version: '0' },
+    this.transport = new StdioClientTransport({
+      command: process.execPath,
+      args: [this.server],
+      env: { ...process.env, ...this.env },
+      stderr: 'pipe',
     })
-    if (!r.result?.serverInfo) throw new Error('initialize failed')
+    this.client = new Client(
+      { name: 'toybox-test', version: '1.0.0' },
+      { versionNegotiation: { mode: { pin: '2026-07-28' } } },
+    )
+    await this.client.connect(this.transport)
+    if (this.client.getProtocolEra() !== 'modern' || !this.client.getDiscoverResult()) {
+      throw new Error('modern server/discover failed')
+    }
   }
 
   async toolNames(): Promise<string[]> {
-    const r = await this.send('tools/list')
-    return (r.result?.tools ?? []).map((t: { name: string }) => t.name)
+    if (!this.client) throw new Error('client not initialized')
+    return (await this.client.listTools()).tools.map(tool => tool.name)
   }
 
   async call(name: string, args: Record<string, unknown> = {}): Promise<McpResponse> {
-    return this.send('tools/call', { name, arguments: args })
+    if (!this.client) throw new Error('client not initialized')
+    try {
+      return { result: await this.client.callTool({ name, arguments: args }) }
+    } catch (error) {
+      return { error: { code: -1, message: error instanceof Error ? error.message : String(error) } }
+    }
   }
 
   async callText(name: string, args: Record<string, unknown> = {}): Promise<string> {
-    const r = await this.call(name, args)
-    if (r.result?.isError) throw new Error(`tool ${name} error: ${r.result.content?.[0]?.text}`)
-    return r.result?.content?.[0]?.text ?? ''
+    const response = await this.call(name, args)
+    if (response.error) throw new Error(`tool ${name} error: ${response.error.message}`)
+    if (response.result?.isError) throw new Error(`tool ${name} error: ${response.result.content?.[0]?.text}`)
+    return response.result?.content?.find((item: { type: string }) => item.type === 'text')?.text ?? ''
   }
 
   async close(): Promise<void> {
-    this.rl.close()
-    this.child.stdin!.end()
-    if (this.child.exitCode === null) this.child.kill()
-    await new Promise((res) => this.child.once('close', res))
+    if (this.client) await this.client.close().catch(async () => this.transport?.close())
+    else if (this.transport) await this.transport.close()
   }
 }

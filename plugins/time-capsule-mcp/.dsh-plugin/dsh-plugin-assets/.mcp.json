@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "time-capsule": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["server/time-capsule.mjs"]
-    }
-  }
-}

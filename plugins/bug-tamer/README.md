@@ -23,7 +23,7 @@
 
 ## 条件式接入
 
-官方 Repository Plugin 依赖可用后，按 [docs/INSTALL.md](../../docs/INSTALL.md) 接入；source 指向 `plugins/bug-tamer/.dsh-plugin`。
+按 [固定源码与 Workshop 准入流程](../../docs/INSTALL.md) 提交；本叶子只做非执行式 Skill 静态检查。
 
 ## 边界
 

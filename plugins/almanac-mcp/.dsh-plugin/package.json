@@ -1,25 +1,27 @@
 {
   "name": "almanac-mcp",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/omdsh-dev/toybox.git",
-    "directory": "plugins/almanac-mcp"
-  },
-  "bugs": {
-    "url": "https://github.com/omdsh-dev/toybox/issues"
-  },
-  "description": "toybox 插件：老黄历·今日宜忌 MCP 服务器（宜忌/抽签/每日一诗，零依赖）",
-  "keywords": [
-    "dsh-plugin"
-  ],
-  "scripts": {
-    "prepare": "node prepare.js"
-  },
-  "dsh": {
-    "mcpServers": ".mcp.json"
+  "description": "老黄历·今日宜忌 MCP 服务器",
+  "keywords": ["dsh-plugin", "mcp"],
+  "files": ["package.json", "server.json", "server/almanac.mjs"],
+  "repository": { "type": "git", "url": "git+https://github.com/omdsh-dev/toybox.git", "directory": "plugins/almanac-mcp/.dsh-plugin" },
+  "mcpName": "io.github.omdsh-dev/almanac-mcp",
+  "dshWorkshop": {
+    "schema": "omdsh-workshop-package/v1",
+    "type": "plugin",
+    "integration": { "protocol": "mcp", "artifact": "server.json", "mcp": { "protocolVersions": ["2026-07-28"], "serverManifest": "server.json", "registrySchema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json" } },
+    "install": { "mode": "isolated-trial", "adapter": "mcp-server", "failurePolicy": "discard-process", "touchesCurrentBeforeActivation": false },
+    "lifecycle": { "activation": "restart-plugin", "dispose": "supported" },
+    "permissions": [],
+    "capability": {
+      "id": "yi_ji",
+      "kind": "tool",
+      "invocation": "yi_ji({date: '2030-01-15'})",
+      "expected": "📅 2030年1月15日（星期二）\n🧮 干支：庚戌年 · 庚午日\n🌿 五行属金\n✅ 宜：谈判签约、清算对账、断舍离、复盘总结、跨部门沟通、代码评审\n❌ 忌：借贷担保、感情用事、意气用事、拍脑袋定方案、在评审里纠结命名\n⚡ 冲煞：冲鼠（午）\n🧭 幸运方向：东"
+    },
+    "evidence": { "install": null, "failureIsolation": null, "hotReload": null, "remove": null }
   }
 }

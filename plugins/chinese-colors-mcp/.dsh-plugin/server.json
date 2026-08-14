@@ -1,0 +1,8 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.omdsh-dev/chinese-colors-mcp",
+  "title": "中国传统色",
+  "description": "传统色搜索、今日色与色板 MCP 服务器",
+  "version": "0.1.0-rc.2",
+  "packages": [{ "registryType": "npm", "identifier": "chinese-colors-mcp", "version": "0.1.0-rc.2", "transport": { "type": "stdio" } }]
+}

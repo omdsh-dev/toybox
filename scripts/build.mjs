@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
- * toybox build chain: compile every plugin's TypeScript source
- * (plugins/<id>/src/*.mts) into its single-file MCP server artifact
- * (.dsh-plugin/server/*.mjs) using that plugin's own tsconfig.json.
+ * toybox build chain: typecheck each MCP source with TypeScript and bundle the
+ * official MCP 2.x server SDK into one self-contained ESM executable.
  *
  * Usage:
  *   node scripts/build.mjs            # build all plugins with src/*.mts
  *   node scripts/build.mjs <id>       # build one plugin
  *   node scripts/build.mjs --check    # typecheck only (tsc --noEmit)
  */
-import { readdir, stat } from 'node:fs/promises'
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { build } from 'esbuild'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const arg = process.argv[2]
@@ -41,12 +41,43 @@ if (dirs.length === 0) {
 let failed = 0
 for (const name of dirs) {
   const tsconfig = join(ROOT, 'plugins', name, 'tsconfig.json')
-  const args = ['-p', tsconfig, ...(checkOnly ? ['--noEmit'] : [])]
+  const args = ['-p', tsconfig, '--noEmit']
   const result = spawnSync(process.execPath, [tscCli, ...args], { cwd: ROOT, encoding: 'utf8' })
   const ok = result.status === 0
   const detail = [result.stdout, result.stderr].filter(Boolean).join('').trim()
-  console.log(`${ok ? 'ok ' : 'FAIL'}  ${name}${checkOnly ? ' (typecheck)' : ''}${detail ? `\n${detail}` : ''}`)
-  if (!ok) failed++
+  if (!ok) {
+    console.log(`FAIL  ${name}${detail ? `\n${detail}` : ''}`)
+    failed++
+    continue
+  }
+  if (checkOnly) {
+    console.log(`ok   ${name} (typecheck)`)
+    continue
+  }
+  const sourceDirectory = join(ROOT, 'plugins', name, 'src')
+  const sources = (await readdir(sourceDirectory)).filter(file => file.endsWith('.mts')).sort()
+  if (sources.length !== 1) {
+    console.log(`FAIL  ${name}: expected exactly one .mts entry point`)
+    failed++
+    continue
+  }
+  const output = join(ROOT, 'plugins', name, '.dsh-plugin', 'server', sources[0].replace(/\.mts$/, '.mjs'))
+  await build({
+    entryPoints: [join(sourceDirectory, sources[0])],
+    outfile: output,
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node22',
+    charset: 'utf8',
+    legalComments: 'none',
+    minifyWhitespace: true,
+    sourcemap: false,
+    logLevel: 'silent',
+  })
+  const bundled = await readFile(output, 'utf8')
+  await writeFile(output, bundled.replace(/[ \t]+$/gm, ''))
+  console.log(`ok   ${name} (official MCP SDK bundle)`)
 }
 
 if (failed > 0) {

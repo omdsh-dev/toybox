@@ -1,25 +1,21 @@
 {
   "name": "decision-dice-mcp",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/omdsh-dev/toybox.git",
-    "directory": "plugins/decision-dice-mcp"
-  },
-  "bugs": {
-    "url": "https://github.com/omdsh-dev/toybox/issues"
-  },
-  "description": "toybox 插件：决策骰子 MCP（抛硬币/掷骰/命运抉择，选择困难的天意裁决）",
-  "keywords": [
-    "dsh-plugin"
-  ],
-  "scripts": {
-    "prepare": "node prepare.js"
-  },
-  "dsh": {
-    "mcpServers": ".mcp.json"
+  "description": "决策骰子 MCP 服务器",
+  "keywords": ["dsh-plugin", "mcp"],
+  "files": ["package.json", "server.json", "server/decision-dice.mjs"],
+  "repository": { "type": "git", "url": "git+https://github.com/omdsh-dev/toybox.git", "directory": "plugins/decision-dice-mcp/.dsh-plugin" },
+  "mcpName": "io.github.omdsh-dev/decision-dice-mcp",
+  "dshWorkshop": {
+    "schema": "omdsh-workshop-package/v1", "type": "plugin",
+    "integration": { "protocol": "mcp", "artifact": "server.json", "mcp": { "protocolVersions": ["2026-07-28"], "serverManifest": "server.json", "registrySchema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json" } },
+    "install": { "mode": "isolated-trial", "adapter": "mcp-server", "failurePolicy": "discard-process", "touchesCurrentBeforeActivation": false },
+    "lifecycle": { "activation": "restart-plugin", "dispose": "supported" },
+    "permissions": [],
+    "capability": { "id": "flip", "kind": "tool", "invocation": "flip({seed: 'verify'})", "expected": "🪙 硬币腾空而起……\n🎯 结果：**反面**\n（seed=\"verify\"，可复现）" },
+    "evidence": { "install": null, "failureIsolation": null, "hotReload": null, "remove": null }
   }
 }

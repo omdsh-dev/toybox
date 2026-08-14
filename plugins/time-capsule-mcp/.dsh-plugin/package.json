@@ -1,25 +1,21 @@
 {
   "name": "time-capsule-mcp",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/omdsh-dev/toybox.git",
-    "directory": "plugins/time-capsule-mcp"
-  },
-  "bugs": {
-    "url": "https://github.com/omdsh-dev/toybox/issues"
-  },
-  "description": "toybox 插件：时间胶囊 MCP（封存想法，N 天后开启，写给未来的自己）",
-  "keywords": [
-    "dsh-plugin"
-  ],
-  "scripts": {
-    "prepare": "node prepare.js"
-  },
-  "dsh": {
-    "mcpServers": ".mcp.json"
+  "description": "时间胶囊 MCP 服务器",
+  "keywords": ["dsh-plugin", "mcp"],
+  "files": ["package.json", "server.json", "server/time-capsule.mjs"],
+  "repository": { "type": "git", "url": "git+https://github.com/omdsh-dev/toybox.git", "directory": "plugins/time-capsule-mcp/.dsh-plugin" },
+  "mcpName": "io.github.omdsh-dev/time-capsule-mcp",
+  "dshWorkshop": {
+    "schema": "omdsh-workshop-package/v1", "type": "plugin",
+    "integration": { "protocol": "mcp", "artifact": "server.json", "mcp": { "protocolVersions": ["2026-07-28"], "serverManifest": "server.json", "registrySchema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json" } },
+    "install": { "mode": "isolated-trial", "adapter": "mcp-server", "failurePolicy": "discard-process", "touchesCurrentBeforeActivation": false },
+    "lifecycle": { "activation": "restart-plugin", "dispose": "supported" },
+    "permissions": ["filesystem:write"],
+    "capability": { "id": "list", "kind": "tool", "invocation": "list({})", "expected": "🗄️ 还没有任何时间胶囊。用 seal 封存一条消息吧。" },
+    "evidence": { "install": null, "failureIsolation": null, "hotReload": null, "remove": null }
   }
 }

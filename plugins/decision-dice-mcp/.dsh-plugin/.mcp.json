@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "decision-dice": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["server/decision-dice.mjs"]
-    }
-  }
-}
