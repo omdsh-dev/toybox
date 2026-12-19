@@ -30,7 +30,7 @@
 | [bug-tamer](plugins/bug-tamer/) | `skill` | **Bug 驯兽师**：诱捕（最小复现）→ 驯化（根因）→ 放归（回归测试）→ 饲养手册（防复发），bug 修复方法论 🦁 | ✅ 本地静态验证 |
 | [code-talent-scout](plugins/code-talent-scout/) | `skill` | **代码星探**：函数选秀 S/A/B/C 评级，四维评分卡 + 证据点评 + 回炉重造方案 🕵️ | ✅ 本地静态验证 |
 
-> 表中“本地验证”表示源仓 RC.6 门禁通过，不等于 Workshop 已准入。
+> 表中“本地验证”表示源仓 DSH 0.3.0-rc.4 门禁通过，不等于 Workshop 已准入。
 
 > 想入住？看 [入住指南](#-入住指南) —— 写 TS 源码 → `pnpm build` → README 加一行，完事。
 
@@ -108,3 +108,11 @@ TOYBOX_GITHUB_REPOSITORY=omdsh-dev/toybox pnpm release:prepare
 ## 📜 许可
 
 本仓库的源码、插件与文档统一采用 **MIT** 许可，版权归作者 mattheliu 所有（见 [LICENSE](LICENSE)）。
+
+## DSH 0.3.0-rc.4
+
+CI 使用原版 DSH 和独立的临时目录，检查 3 个 Skill 的发现与读取，并通过 DSH 的 MCP 客户端逐个调用 5 个服务的示例工具。原有的进程故障及重启测试由 `pnpm verify` 继续执行。
+
+```sh
+DSH_BIN=/path/to/node_modules/@deepseek-ai/dsh/lib/bin.js node scripts/verify-dsh.mjs
+```
