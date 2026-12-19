@@ -25,7 +25,7 @@ jobs:
           version: 10.12.3
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile --ignore-scripts
@@ -35,3 +35,7 @@ jobs:
         run: pnpm test
       - name: Full local gate (repository packager + MCP smoke + skill frontmatter)
         run: pnpm verify
+      - name: Check discovery with the published DSH host
+        run: |
+          npm install --prefix "$RUNNER_TEMP/host" --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.3.0-rc.4
+          DSH_BIN="$RUNNER_TEMP/host/node_modules/@deepseek-ai/dsh/lib/bin.js" node scripts/verify-dsh.mjs

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** RC.6 source gate: deterministic build, exact package surface, MCP 2026-07-28
+/** DSH 0.3.0-rc.4 source gate: deterministic build, exact package surface, MCP 2026-07-28
  * process isolation/restart, and non-executing Skill inspection. */
 import { createHash } from 'node:crypto'
 import { isUtf8 } from 'node:buffer'
@@ -123,7 +123,7 @@ async function startMcp(id, spec, dataRoot) {
     env: { PATH: process.env.PATH || '/usr/bin:/bin', LANG: process.env.LANG || 'C.UTF-8', OMDSH_MCP_HARNESS: '1', OMDSH_MCP_DATA_DIR: join(dataRoot, 'data') },
     stderr: 'pipe',
   })
-  const client = new Client({ name: 'toybox-rc6-verifier', version: '1.0.0' }, { versionNegotiation: { mode: { pin: MCP_PROTOCOL } } })
+  const client = new Client({ name: 'toybox-verifier', version: '1.0.0' }, { versionNegotiation: { mode: { pin: MCP_PROTOCOL } } })
   await client.connect(transport)
   return { client, transport }
 }
@@ -198,4 +198,4 @@ if (errors.length) {
   process.exit(1)
 }
 const digest = createHash('sha256').update(ids.join('\n')).digest('hex').slice(0, 12)
-console.log(`\nall ${ONLY ? 1 : ids.length} RC.6 source gate(s) passed (${digest})`)
+console.log(`\nall ${ONLY ? 1 : ids.length} DSH 0.3.0-rc.4 source gate(s) passed (${digest})`)
